@@ -505,6 +505,8 @@ const CL=n=>(window.claude&&window.claude.use)?window.claude.use(n):Promise.reso
 const withT=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(undefined),ms))]);
 const lsGet=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+// a fresh start: clears this browser's saved copies once, so old sessions aren't restored into a reset account
+const DATA_EPOCH='2026-12-29-fresh';(()=>{try{if(localStorage.getItem('sw:epoch')!==JSON.stringify(DATA_EPOCH)){const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sw:'))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));lsSet('sw:epoch',DATA_EPOCH)}}catch(e){}})();
 const toast=(html,ms=4200)=>{const t=document.createElement('div');t.className='toast';t.innerHTML=html;$('#toasts').append(t);setTimeout(()=>t.remove(),ms);return t};
 const PAL=['#ff9f7a','#ffd36b','#7ed6a5','#9ad0ff','#f7a8d0','#c4b5ff','#ffb85c','#8fe3d6','#b6e36b'];
 
@@ -1255,7 +1257,7 @@ function openClasses0(editId,back){if(P&&Array.isArray(P.classes))P.classes=P.cl
  $('#cAdd',s).onclick=addCls;$('#cForm',s).onsubmit=e=>{e.preventDefault();addCls()};
  const del=$('#cDel',s);if(del)del.onclick=()=>{P.classes=P.classes.filter(x=>x.id!==c.id);saveProfile();renderHome();openClasses('',back)};
  const bk=$('#cBack',s);if(bk)bk.onclick=()=>{closeModal();back()};}
-function openAccount(){if(!P)return;const s=openModal(`<h2>Your account</h2><form id="accF" style="display:grid;gap:12px;margin-top:10px"><label class="f">Username<input name="u" maxlength="24" required value="${esc(P.username)}"></label><button class="btn pri">Save</button></form><button type="button" class="btn" id="accOut" style="margin-top:12px">Log out of Study World</button><p class="small mute" style="margin:8px 0 0">Version 2026-12-29a</p><p class="note" style="margin-top:14px">${Store.mode==='db'?'Your progress is saved to your Claude account, so it follows you across devices. Your username and total hours appear on the global leaderboard.':'Progress is being kept in this browser only, because cloud saving isn’t available in this view. The leaderboard and live study buddies need the shared version of this page.'}</p>`);
+function openAccount(){if(!P)return;const s=openModal(`<h2>Your account</h2><form id="accF" style="display:grid;gap:12px;margin-top:10px"><label class="f">Username<input name="u" maxlength="24" required value="${esc(P.username)}"></label><button class="btn pri">Save</button></form><button type="button" class="btn" id="accOut" style="margin-top:12px">Log out of Study World</button><p class="small mute" style="margin:8px 0 0">Version 2026-12-29b</p><p class="note" style="margin-top:14px">${Store.mode==='db'?'Your progress is saved to your Claude account, so it follows you across devices. Your username and total hours appear on the global leaderboard.':'Progress is being kept in this browser only, because cloud saving isn’t available in this view. The leaderboard and live study buddies need the shared version of this page.'}</p>`);
  $('#accF',s).onsubmit=e=>{e.preventDefault();const u=new FormData(e.target).get('u').trim();if(u){P.username=u;saveProfile();renderHome();closeModal()}};
  $('#accOut',s).onclick=()=>{try{sessionStorage.removeItem('sw:in:'+ME.uid)}catch(e){}closeModal();gate(true)}}
 function onboard(){const s=openModal(`<h2>Welcome to Study World</h2><p class="mute">You start as a study owl. More study animals unlock as you rack up hours: a Library Cat at 25h, then a new one every 10 hours.</p><div class="g2" style="margin-top:10px;align-items:center"><div style="max-width:180px;margin:0 auto;width:100%;background:#fff7e8;border-radius:24px">${avatar({species:'owl',outfit:defaultProfile().outfit})}</div><form id="obF" style="display:grid;gap:12px"><label class="f">Username<input name="u" required maxlength="24" placeholder="e.g. NovaNotes"></label><button class="btn pri">Enter my study room</button></form></div>`);
@@ -1557,7 +1559,7 @@ function renderBoard(){if(!P)return;let L=PLAYERS.slice();if(!L.some(p=>p.id===M
 
 /* ============ live study buddies (room) ============ */
 const pst=p=>(p&&(p.presence||p.state||p.data))||p||{};
-const DBG={v:'2026-12-29a'};
+const DBG={v:'2026-12-29b'};
 function dbg(o){Object.assign(DBG,o);if(!ROOM)return;if(ACTIVE)announce();else try{ROOM.presence({pid:ME.pid,name:P?P.username:'',active:false,dbg:{...DBG}})}catch(e){}}
 addEventListener('error',e=>{dbg({err:String(e.message||e.error||'error').slice(0,160),at:String(e.filename||'').split('/').pop()+':'+(e.lineno||'')});toast('Something went wrong: '+esc(String(e.message||'error').slice(0,120)),6000)});
 addEventListener('unhandledrejection',e=>{const r=e.reason||{};dbg({err:String(r.code||'')+' '+String(r.message||r).slice(0,160)})});
